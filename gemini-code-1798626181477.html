@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Per Annum Partner Portal — Fund Management</title>
+  <style>
+    :root {
+      --bg-app: #f4f6fa;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-sidebar: #161d2e;
+      --bg-sidebar-hover: #212b42;
+      --bg-sidebar-active: #27334f;
+      --border-light: #e5e9f0;
+      --border-mid: #cfd6e2;
+      --text-primary: #182030;
+      --text-secondary: #5c687c;
+      --text-muted: #8b96a8;
+      --brand-blue: #2f6df6;
+      --brand-blue-hover: #2159d6;
+      --brand-blue-soft: #eef4ff;
+      --brand-green: #16a34a;
+      --brand-green-soft: #dcfce7;
+      --amber-bg: #fff8eb;
+      --amber-border: #fde3ad;
+      --amber-text: #a16207;
+      --red-bg: #fef2f2;
+      --red-text: #dc2626;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04);
+      --shadow-modal: 0 20px 50px rgba(15, 23, 42, 0.22);
+      --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Layout */
+    .shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 216px;
+      flex-shrink: 0;
+      background: var(--bg-sidebar);
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sidebar-top { padding: 14px; }
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 14px;
+      padding: 2px 4px;
+    }
+    .brand-logo .mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: #fff;
+      color: var(--bg-sidebar);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .brand-logo small {
+      display: block;
+      font-size: 8.5px;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      font-weight: 600;
+      margin-top: -2px;
+    }
+    .btn-add-investors {
+      width: 100%;
+      background: var(--brand-blue);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 18px;
+    }
+    .btn-add-investors:hover { background: var(--brand-blue-hover); }
+
+    .nav-group-title {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      text-transform: uppercase;
+      padding: 8px 10px 6px;
+      font-weight: 600;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      color: #cbd5e1;
+      font-size: 13px;
+      cursor: pointer;
+      margin-bottom: 2px;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+    }
+    .nav-item:hover { background: var(--bg-sidebar-hover); color: #fff; }
+    .nav-item.active { background: var(--bg-sidebar-active); color: #fff; font-weight: 600; }
+    .nav-item-left { display: flex; align-items: center; gap: 9px; }
+    .badge-new {
+      background: #16a34a;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .sidebar-bottom {
+      padding: 12px 14px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 12.5px;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Main Area */
+    .main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      height: 54px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-light);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .search-box {
+      width: 320px;
+      max-width: 100%;
+      position: relative;
+    }
+    .search-box input {
+      width: 100%;
+      height: 34px;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 0 12px 0 32px;
+      font-size: 12.5px;
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      outline: none;
+    }
+    .search-box input:focus { border-color: var(--brand-blue); }
+    .search-box .ico {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-ghost-blue {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      border: none;
+      border-radius: var(--radius-sm);
+      height: 32px;
+      padding: 0 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-solid-blue {
+      background: var(--brand-blue);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      height: 32px;
+      padding: 0 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-solid-blue:hover { background: var(--brand-blue-hover); }
+    .profile-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding-left: 6px;
+    }
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #334155;
+      font-weight: 700;
+      font-size: 11px;
+      display: grid;
+      place-items: center;
+    }
+
+    .content { padding: 22px 24px 48px; }
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .page-title { font-size: 20px; font-weight: 700; color: var(--text-primary); }
+
+    .escrow-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+    .escrow-bar strong { font-weight: 600; }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--brand-blue);
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .link-btn:hover { text-decoration: underline; }
+
+    /* Summary Cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 1080px) {
+      .cards-grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card-eyebrow { font-size: 11px; color: var(--text-muted); margin-bottom: 2px; }
+    .card-title-row { display: flex; align-items: center; justify-content: space-between; }
+    .card-title { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+    .card-sub { font-size: 11.5px; color: var(--text-muted); margin-bottom: 12px; }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .mini-stat {
+      border: 1px solid #eef2f6;
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+    .mini-stat .num { font-weight: 700; font-size: 13px; }
+    .pill {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .pill-amber { background: #fef3c7; color: #b45309; }
+    .pill-blue { background: #dbeafe; color: #1d4ed8; }
+    .pill-red { background: #fee2e2; color: #b91c1c; }
+    .pill-green { background: #dcfce7; color: #15803d; }
+    .pill-slate { background: #f1f5f9; color: #475569; }
+
+    .card-actions {
+      display: grid;
+      gap: 8px;
+    }
+    .card-actions.two-col { grid-template-columns: 1fr 1fr; }
+    .btn-card-primary {
+      background: var(--brand-blue);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      height: 36px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-card-primary:hover { background: var(--brand-blue-hover); }
+    .btn-card-secondary {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      border: 1px solid #d5e3ff;
+      border-radius: var(--radius-sm);
+      height: 36px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-card-secondary:hover { background: #e1ecff; }
+    .btn-card-outline {
+      background: #fff;
+      color: var(--brand-blue);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      height: 36px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .va-card-body {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 6px 0 12px;
+    }
+    .va-2x {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 28px;
+      border-bottom: 1px solid var(--border-light);
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      padding: 10px 4px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      position: relative;
+    }
+    .tab-btn.active { color: var(--text-primary); }
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: -1px;
+      height: 2.5px;
+      background: var(--brand-blue);
+      border-radius: 2px 2px 0 0;
+    }
+
+    /* Table Card */
+    .table-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+    .table-toolbar {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .toolbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .select-filter {
+      height: 34px;
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius-sm);
+      padding: 0 10px;
+      font-size: 12.5px;
+      background: #fff;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+    .table-search {
+      height: 34px;
+      width: 250px;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 0 12px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .table-search:focus { border-color: var(--brand-blue); }
+    .toolbar-meta { font-size: 12px; color: var(--text-muted); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border-light);
+      white-space: nowrap;
+    }
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fafcff; }
+    .investor-link {
+      color: var(--brand-blue);
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: block;
+    }
+    .sub-meta { font-size: 11px; color: var(--text-muted); }
+    .action-stack { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .pagination {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-light);
+    }
+    .page-btns { display: flex; gap: 4px; }
+    .page-btn {
+      width: 28px; height: 28px;
+      border: 1px solid var(--border-light);
+      background: #fff;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+    .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Feedback tab on right edge */
+    .feedback-tab {
+      position: fixed;
+      right: 0;
+      top: 52%;
+      transform: translateY(-50%);
+      background: #dc2626;
+      color: #fff;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 10px 5px;
+      border-radius: 6px 0 0 6px;
+      cursor: pointer;
+      z-index: 15;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-modal);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal.sm { max-width: 480px; }
+    .modal.lg { max-width: 780px; }
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-header h3 { font-size: 16px; font-weight: 700; }
+    .modal-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .btn-close {
+      width: 30px; height: 30px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      background: #fff;
+      cursor: pointer;
+      font-size: 16px;
+      color: var(--text-secondary);
+    }
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Choice Cards inside Set up Mandate modal */
+    .choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 600px) { .choice-grid { grid-template-columns: 1fr; } }
+    .choice-card {
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: left;
+      background: #fff;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .choice-card:hover { border-color: #93b4fa; background: #fafcff; }
+    .choice-card.selected {
+      border-color: var(--brand-blue);
+      background: var(--brand-blue-soft);
+    }
+    .choice-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .choice-title { font-weight: 700; font-size: 14px; color: var(--text-primary); }
+    .choice-desc { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
+    .choice-meta { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+
+    /* Form Controls */
+    .field-group { margin-bottom: 14px; }
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+    .field-input, .field-select {
+      width: 100%;
+      height: 38px;
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius-sm);
+      padding: 0 12px;
+      font-size: 13px;
+      color: var(--text-primary);
+      background: #fff;
+      outline: none;
+    }
+    .field-input:focus, .field-select:focus { border-color: var(--brand-blue); }
+    .two-col-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .summary-panel {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px dashed #e2e8f0;
+      font-size: 13px;
+    }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-row .lbl { color: var(--text-secondary); }
+    .summary-row .val { font-weight: 600; color: var(--text-primary); }
+
+    .notice-amber {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-text);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 12px;
+      margin-bottom: 14px;
+    }
+    .notice-red {
+      background: var(--red-bg);
+      border: 1px solid #fecaca;
+      color: var(--red-text);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-size: 12.5px;
+      margin-bottom: 14px;
+    }
+    .generated-banner {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .generated-banner h4 { color: #166534; font-size: 14px; margin-bottom: 4px; }
+    .generated-banner p { color: #15803d; font-size: 12.5px; margin-bottom: 10px; }
+
+    .upload-box {
+      border: 1.5px dashed var(--border-mid);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      text-align: center;
+      background: var(--bg-subtle);
+      margin-bottom: 14px;
+    }
+    .upload-box.has-file {
+      border-style: solid;
+      border-color: #cbd5e1;
+      background: #fff;
+      text-align: left;
+    }
+    .file-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .file-preview-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      border: 1px solid var(--border-light);
+      background: #f1f5f9;
+    }
+    .form-id-picker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      background: #fff;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .form-id-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .form-id-option.selected {
+      border-color: var(--brand-blue);
+      background: var(--brand-blue-soft);
+    }
+
+    /* Mandate Form Preview (printable NACH-style sheet) */
+    .mandate-sheet {
+      border: 1.5px solid #334155;
+      border-radius: 6px;
+      padding: 18px;
+      background: #fff;
+      font-size: 12px;
+    }
+    .mandate-sheet-hdr {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .mandate-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 16px;
+      margin-bottom: 14px;
+    }
+    .mandate-cell { border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; }
+    .mandate-cell small { display: block; font-size: 10px; color: #64748b; }
+    .mandate-cell strong { font-size: 12.5px; color: #0f172a; }
+    .sig-box {
+      border: 1px dashed #64748b;
+      height: 64px;
+      border-radius: 4px;
+      display: grid;
+      place-items: center;
+      color: #64748b;
+      font-size: 11px;
+      margin-top: 8px;
+    }
+
+    .btn-primary {
+      background: var(--brand-blue);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      height: 36px;
+      padding: 0 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--brand-blue-hover); }
+    .btn-primary:disabled { background: #cbd5e1; color: #f8fafc; cursor: not-allowed; }
+    .btn-secondary {
+      background: #fff;
+      color: var(--text-primary);
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius-sm);
+      height: 36px;
+      padding: 0 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-green-outline {
+      background: #fff;
+      color: #15803d;
+      border: 1px solid #86efac;
+      border-radius: var(--radius-sm);
+      height: 34px;
+      padding: 0 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 24px;
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      z-index: 300;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    .share-box {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .share-box input {
+      flex: 1;
+      height: 36px;
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius-sm);
+      padding: 0 10px;
+      font-size: 12.5px;
+      background: var(--bg-subtle);
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand-logo">
+          <div class="mark">%</div>
+          <div>Per Annum<small>PARTNER PORTAL</small></div>
+        </div>
+        <button class="btn-add-investors" onclick="showToast('Add Investors flow opens here')">+ Add Investors</button>
+
+        <div class="nav-group-title">General</div>
+        <button class="nav-item" onclick="switchPage('home', this)">
+          <span class="nav-item-left">Home</span>
+        </button>
+        <button class="nav-item active" id="nav-fund" onclick="switchPage('fund', this)">
+          <span class="nav-item-left">Fund Management</span>
+        </button>
+        <button class="nav-item" id="nav-investors" onclick="switchPage('investors', this)">
+          <span class="nav-item-left">Investors</span>
+        </button>
+        <button class="nav-item" onclick="showToast('Ref IFAs view')">
+          <span class="nav-item-left">Ref IFAs</span>
+        </button>
+        <button class="nav-item" onclick="showToast('Old P2P view')">
+          <span class="nav-item-left">Old P2P</span>
+        </button>
+        <button class="nav-item" onclick="showToast('Transactions view')">
+          <span class="nav-item-left">Transactions</span>
+        </button>
+        <button class="nav-item" onclick="showToast('Estates view')">
+          <span class="nav-item-left">Estates</span>
+          <span class="badge-new">New</span>
+        </button>
+
+        <div class="nav-group-title" style="margin-top:12px;">More</div>
+        <button class="nav-item" onclick="showToast('User Reports')">User Reports</button>
+        <button class="nav-item" onclick="showToast('Branding Material')">Branding Material</button>
+        <button class="nav-item" onclick="showToast('Fact Sheets')">Fact Sheets</button>
+      </div>
+      <div class="sidebar-bottom">
+        <span>Switch to Per Annum</span>
+        <span>&#8599;</span>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="main">
+      <header class="topbar">
+        <div class="search-box">
+          <span class="ico">&#128269;</span>
+          <input type="text" placeholder="Go to investor's profile" oninput="handleGlobalSearch(this.value)" />
+        </div>
+        <div class="topbar-right">
+          <button class="btn-ghost-blue" onclick="showToast('Referral link copied')">Refer Now</button>
+          <button class="btn-solid-blue" onclick="showToast('Promotional kits ready')">Promotional Content</button>
+          <div class="profile-chip">
+            <span>Gaurang Bajpai</span>
+            <div class="avatar">GB</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- FUND MANAGEMENT VIEW -->
+      <main class="content view-section active" id="view-fund">
+        <div class="page-header">
+          <h1 class="page-title">Fund Management</h1>
+          <div class="escrow-bar">
+            <strong>Escrow</strong>
+            <button class="link-btn" onclick="copyText('ESCROW-PA-9921', 'Escrow account copied')">Copy</button>
+            <button class="link-btn" onclick="showToast('Escrow Account: HDFC •• 9921 (Active)')">View</button>
+          </div>
+        </div>
+
+        <!-- 3 Summary Cards -->
+        <section class="cards-grid">
+          <div class="card">
+            <div>
+              <div class="card-eyebrow">Last 30 Days</div>
+              <div class="card-title-row">
+                <div class="card-title">Offline Deposit</div>
+                <span style="color:#94a3b8;">&rsaquo;</span>
+              </div>
+              <div class="card-sub">Deposits made via NEFT, RTGS, Cheque</div>
+              <div class="mini-stats">
+                <div class="mini-stat"><span class="num">0</span><span class="pill pill-amber">In progress</span></div>
+                <div class="mini-stat"><span class="num">3</span><span class="pill pill-blue">Opened</span></div>
+                <div class="mini-stat"><span class="num">1</span><span class="pill pill-red">Failed</span></div>
+                <div class="mini-stat"><span class="num">0</span><span class="pill pill-green">Success</span></div>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="btn-card-primary" onclick="showToast('Submit Offline Deposits flow')">Submit Offline Deposits</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div>
+              <div class="card-eyebrow">Last 30 Days</div>
+              <div class="card-title-row">
+                <div class="card-title">Payment link Status</div>
+                <span style="color:#94a3b8;">&rsaquo;</span>
+              </div>
+              <div class="card-sub">Payment link created against Investors</div>
+              <div class="mini-stats">
+                <div class="mini-stat"><span class="num" id="stat-pending">0</span><span class="pill pill-amber">Yet to Open</span></div>
+                <div class="mini-stat"><span class="num">3</span><span class="pill pill-blue">Opened</span></div>
+                <div class="mini-stat"><span class="num">0</span><span class="pill pill-red">Failed</span></div>
+                <div class="mini-stat"><span class="num" id="stat-success">0</span><span class="pill pill-green">Paid</span></div>
+              </div>
+            </div>
+            <div class="card-actions two-col">
+              <button class="btn-card-secondary" id="btn-setup-mandate" onclick="openSetupMandateModal()">
+                + Set up Mandate
+              </button>
+              <button class="btn-card-primary" onclick="showToast('Payment Link generator opened')">
+                + Payment Link
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div>
+              <div class="va-card-body">
+                <div class="va-2x">2x</div>
+                <div style="font-size:12px; color:#334155; font-weight:500;">
+                  Deposits in Investor's virtual account reflect 2x faster
+                </div>
+              </div>
+              <div class="card-title" style="margin-bottom:4px;">Virtual Account Details</div>
+              <div class="card-sub">Unlike escrow account, virtual account is specific for every investor</div>
+            </div>
+            <div class="card-actions">
+              <button class="btn-card-outline" onclick="showToast('Virtual Account lookup opened')">Find Investor Virtual account</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Sub-tabs -->
+        <div class="tabs">
+          <button class="tab-btn" onclick="switchSubTab('deposits', this)">Deposits</button>
+          <button class="tab-btn active" id="tab-mandates" onclick="switchSubTab('mandates', this)">Mandates</button>
+          <button class="tab-btn" onclick="switchSubTab('ondemand', this)">On-Demand Mandates</button>
+        </div>
+
+        <!-- Mandates Table -->
+        <div class="table-card" id="subtab-mandates">
+          <div class="table-toolbar">
+            <div class="toolbar-left">
+              <select class="select-filter" id="filter-status" onchange="renderMandatesTable()">
+                <option value="all">All Statuses</option>
+                <option value="Initiated">Initiated</option>
+                <option value="Pending Bank Approval">Pending Bank Approval</option>
+                <option value="Success">Success</option>
+              </select>
+              <select class="select-filter" id="filter-method" onchange="renderMandatesTable()">
+                <option value="all">All Methods</option>
+                <option value="emandate">emandate</option>
+                <option value="physical">physical</option>
+                <option value="upi">upi</option>
+                <option value="nach">nach</option>
+              </select>
+              <input type="text" class="table-search" id="table-search" placeholder="Search by investor name or Form ID" oninput="renderMandatesTable()" />
+            </div>
+            <div class="toolbar-meta">Mandates generated against investors | Last 30 days</div>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Amount</th>
+                  <th>Method</th>
+                  <th>Form ID</th>
+                  <th>Generation Date</th>
+                  <th>Mandate Action / Link</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="mandates-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="pagination">
+            <span id="pagination-info">1-6 of 6</span>
+            <div class="page-btns">
+              <button class="page-btn" disabled>&laquo;</button>
+              <button class="page-btn" disabled>&lsaquo;</button>
+              <button class="page-btn" disabled>&rsaquo;</button>
+              <button class="page-btn" disabled>&raquo;</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Deposits placeholder -->
+        <div class="table-card" id="subtab-deposits" style="display:none; padding:28px; text-align:center; color:var(--text-muted);">
+          Offline &amp; online deposit records appear here.
+        </div>
+
+        <!-- On-Demand placeholder -->
+        <div class="table-card" id="subtab-ondemand" style="display:none; padding:28px; text-align:center; color:var(--text-muted);">
+          On-demand mandate triggers and pull history appear here.
+        </div>
+      </main>
+
+      <!-- INVESTORS VIEW -->
+      <main class="content view-section" id="view-investors">
+        <div class="page-header">
+          <h1 class="page-title">Investors</h1>
+          <button class="btn-solid-blue" onclick="openSetupMandateModal()">+ Set up Mandate</button>
+        </div>
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr>
+                <th>User ID</th>
+                <th>Investor Name</th>
+                <th>Bank Account</th>
+                <th>On-Demand Mandate</th>
+              </tr>
+            </thead>
+            <tbody id="investors-tbody"></tbody>
+          </table>
+        </div>
+      </main>
+
+      <main class="content view-section" id="view-home">
+        <div class="page-header"><h1 class="page-title">Home</h1></div>
+        <div class="card">Partner overview metrics and quick shortcuts.</div>
+      </main>
+    </div>
+  </div>
+
+  <div class="feedback-tab" onclick="showToast('Feedback sent to Product team')">Feedback</div>
+
+  <!-- MODAL 1: Set up Mandate (Chooser + eMandate + Physical Mandate Flow) -->
+  <div class="modal-backdrop" id="modal-mandate">
+    <div class="modal lg" role="dialog" aria-modal="true" aria-labelledby="mandate-modal-title">
+      <div class="modal-header">
+        <div>
+          <h3 id="mandate-modal-title">Set up Mandate</h3>
+          <div class="modal-sub" id="mandate-modal-sub">Pick an investor, choose setup method, and track completion.</div>
+        </div>
+        <button class="btn-close" onclick="closeModal('modal-mandate')">&times;</button>
+      </div>
+
+      <div class="modal-body" id="mandate-modal-body">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="modal-footer" id="mandate-modal-footer">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Mandate Form Sheet Preview / Print -->
+  <div class="modal-backdrop" id="modal-sheet">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div>
+          <h3>Physical Mandate Form Preview</h3>
+          <div class="modal-sub">Ensure Form ID matches Reference 1 before collecting investor signature.</div>
+        </div>
+        <button class="btn-close" onclick="closeModal('modal-sheet')">&times;</button>
+      </div>
+      <div class="modal-body" id="sheet-body"></div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('modal-sheet')">Close</button>
+        <button class="btn-primary" onclick="window.print()">Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Select Form ID Picker -->
+  <div class="modal-backdrop" id="modal-formid">
+    <div class="modal sm" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div>
+          <h3>Select mandate Form ID</h3>
+          <div class="modal-sub" id="formid-sub">Select against which generated mandate to upload</div>
+        </div>
+        <button class="btn-close" onclick="closeModal('modal-formid')">&times;</button>
+      </div>
+      <div class="modal-body" id="formid-list"></div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('modal-formid')">Cancel</button>
+        <button class="btn-primary" onclick="confirmFormIdSelection()">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const INVESTORS = [
+      { id: '10499731', name: 'Sourav Singh', email: 'sourav.singh@example.in', bank: 'BARB • 1133', bankCode: 'BARB', ifsc: 'BARB0VJADAV' },
+      { id: '10409241', name: 'Gaurang Bajpai', email: 'gaurang.b@example.in', bank: 'HDFC • 4821', bankCode: 'HDFC', ifsc: 'HDFC0000240' },
+      { id: '10405695', name: 'Ananya Kulkarni', email: 'ananya.k@example.in', bank: 'ICIC • 9044', bankCode: 'ICIC', ifsc: 'ICIC0000104' },
+      { id: '10405644', name: 'Vikramaditya Rao', email: 'vikram.rao@example.in', bank: null, bankCode: null, ifsc: null },
+      { id: '10404914', name: 'Aman Sharma', email: 'aman.sharma@example.in', bank: 'SBIN • 7710', bankCode: 'SBIN', ifsc: 'SBIN0000691' }
+    ];
+
+    let mandates = [
+      { id: 'M-1', investorId: '10409241', name: 'Gaurang Bajpai', bank: 'HDFC • 4821', amount: 100000, method: 'emandate', formId: null, date: '28-12-2026', status: 'Initiated', link: 'https://perannum.money/m/gb-9921' },
+      { id: 'M-2', investorId: '10409241', name: 'Gaurang Bajpai', bank: 'HDFC • 4821', amount: 1000000, method: 'emandate', formId: null, date: '18-12-2026', status: 'Success', link: null },
+      { id: 'M-3', investorId: '10409241', name: 'Gaurang Bajpai', bank: 'HDFC • 4821', amount: 10000, method: 'upi', formId: null, date: '09-12-2026', status: 'Initiated', link: 'https://perannum.money/m/gb-8840' },
+      { id: 'M-4', investorId: '10409241', name: 'Gaurang Bajpai', bank: 'HDFC • 4821', amount: 10000, method: 'upi', formId: null, date: '09-12-2026', status: 'Initiated', link: 'https://perannum.money/m/gb-8839' },
+      { id: 'M-5', investorId: '10409241', name: 'Gaurang Bajpai', bank: 'HDFC • 4821', amount: 1000000, method: 'nach', formId: '4896-QI', date: '04-12-2026', status: 'Initiated', link: 'https://perannum.money/m/gb-7712' },
+      { id: 'M-6', investorId: '10409241', name: 'Gaurang Bajpai', bank: 'HDFC • 4821', amount: 1000000, method: 'nach', formId: '4717-GP', date: '04-12-2026', status: 'Initiated', link: 'https://perannum.money/m/gb-7709' }
+    ];
+
+    // Wizard state
+    let wizard = {
+      step: 'choose', // 'choose' | 'emandate' | 'physical_config' | 'physical_upload'
+      investorId: '10499731',
+      mode: 'physical', // 'emandate' | 'physical'
+      amount: 1000000,
+      frequency: 'As and when presented',
+      activeFormId: null,
+      uploadedFile: null, // { name, size, dataUrl }
+      selectedFormIdForUpload: null,
+      shareInvestorLink: false
+    };
+
+    let tempFormIdPickerSelection = null;
+
+    function formatINR(num) {
+      return '₹' + Number(num || 0).toLocaleString('en-IN');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function copyText(text, msg) {
+      navigator.clipboard?.writeText(text).catch(() => {});
+      showToast(msg || 'Copied');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function switchPage(page, btn) {
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById('view-' + page) || document.getElementById('view-fund');
+      target.classList.add('active');
+      if (page === 'investors') renderInvestorsTable();
+    }
+
+    function switchSubTab(tab, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('subtab-mandates').style.display = tab === 'mandates' ? 'block' : 'none';
+      document.getElementById('subtab-deposits').style.display = tab === 'deposits' ? 'block' : 'none';
+      document.getElementById('subtab-ondemand').style.display = tab === 'ondemand' ? 'block' : 'none';
+    }
+
+    function handleGlobalSearch(val) {
+      const s = document.getElementById('table-search');
+      if (s) {
+        s.value = val;
+        renderMandatesTable();
+      }
+    }
+
+    function renderInvestorsTable() {
+      const tbody = document.getElementById('investors-tbody');
+      tbody.innerHTML = INVESTORS.map(inv => `
+        <tr>
+          <td>${inv.id}</td>
+          <td><strong>${inv.name}</strong><div class="sub-meta">${inv.email}</div></td>
+          <td>${inv.bank ? `<span class="pill pill-green">${inv.bank}</span>` : `<span class="pill pill-red">No bank added</span>`}</td>
+          <td><button class="btn-card-secondary" style="height:30px;padding:0 12px;" onclick="openSetupMandateModal('${inv.id}', 'physical')">Set up Mandate</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderMandatesTable() {
+      const statusFilter = document.getElementById('filter-status').value;
+      const methodFilter = document.getElementById('filter-method').value;
+      const q = (document.getElementById('table-search').value || '').trim().toLowerCase();
+
+      const filtered = mandates.filter(m => {
+        if (statusFilter !== 'all' && m.status !== statusFilter) return false;
+        if (methodFilter !== 'all' && m.method !== methodFilter) return false;
+        if (q && !m.name.toLowerCase().includes(q) && !(m.formId || '').toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('mandates-tbody');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:26px;">No mandates match the current filter.</td></tr>`;
+      } else {
+        tbody.innerHTML = filtered.map(m => {
+          let pillClass = 'pill-amber';
+          if (m.status === 'Success') pillClass = 'pill-green';
+          else if (m.status === 'Pending Bank Approval') pillClass = 'pill-blue';
+
+          let actionHtml = '';
+          if (m.method === 'physical') {
+            actionHtml = `
+              <button class="link-btn" onclick="openMandateSheetById('${m.id}')">Download Form</button>
+              ${m.status !== 'Success' ? `<button class="link-btn" onclick="openUploadForMandate('${m.id}')">Upload Signed</button>` : ''}
+            `;
+          } else if (m.link) {
+            actionHtml = `<button class="link-btn" onclick="copyText('${m.link}', 'Mandate link copied')">Reshare Link</button>`;
+          } else {
+            actionHtml = `<span class="sub-meta">—</span>`;
+          }
+
+          return `
+            <tr>
+              <td><a class="investor-link" onclick="openSetupMandateModal('${m.investorId}')">${m.name}</a><div class="sub-meta">${m.bank || ''}</div></td>
+              <td><strong>${formatINR(m.amount)}</strong></td>
+              <td>${m.method}</td>
+              <td>${m.formId ? `<code>${m.formId}</code>` : '<span class="sub-meta">—</span>'}</td>
+              <td>${m.date}</td>
+              <td><div class="action-stack">${actionHtml}</div></td>
+              <td><span class="pill ${pillClass}">${m.status}</span></td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('pagination-info').textContent = `1-${filtered.length} of ${mandates.length}`;
+      const initiatedCount = mandates.filter(m => m.status === 'Initiated').length;
+      const successCount = mandates.filter(m => m.status === 'Success').length;
+      document.getElementById('stat-pending').textContent = String(Math.max(0, initiatedCount - 4));
+      document.getElementById('stat-success').textContent = String(Math.max(0, successCount - 1));
+    }
+
+    function openSetupMandateModal(preselectedInvestorId, preselectedMode) {
+      wizard.step = 'choose';
+      wizard.investorId = preselectedInvestorId || INVESTORS[0].id;
+      wizard.mode = preselectedMode || 'physical';
+      wizard.amount = 1000000;
+      wizard.uploadedFile = null;
+      wizard.selectedFormIdForUpload = null;
+      wizard.activeFormId = null;
+      renderWizard();
+      document.getElementById('modal-mandate').classList.add('open');
+    }
+
+    function openUploadForMandate(mandateId) {
+      const m = mandates.find(x => x.id === mandateId);
+      if (!m) return;
+      wizard.investorId = m.investorId;
+      wizard.mode = 'physical';
+      wizard.step = 'physical_upload';
+      wizard.activeFormId = m.formId;
+      wizard.selectedFormIdForUpload = m.formId;
+      wizard.uploadedFile = null;
+      renderWizard();
+      document.getElementById('modal-mandate').classList.add('open');
+    }
+
+    function getSelectedInvestor() {
+      return INVESTORS.find(i => i.id === wizard.investorId) || INVESTORS[0];
+    }
+
+    function renderWizard() {
+      const inv = getSelectedInvestor();
+      const body = document.getElementById('mandate-modal-body');
+      const footer = document.getElementById('mandate-modal-footer');
+      const sub = document.getElementById('mandate-modal-sub');
+
+      const investorOptions = INVESTORS.map(i =>
+        `<option value="${i.id}" ${i.id === wizard.investorId ? 'selected' : ''}>${i.name} (${i.id}) — ${i.bank ? i.bank : 'No bank account'}</option>`
+      ).join('');
+
+      if (wizard.step === 'choose') {
+        sub.textContent = 'Select investor and choose between existing eMandate Link or Physical Mandate.';
+        body.innerHTML = `
+          <div class="field-group">
+            <label class="field-label">Investor</label>
+            <select class="field-select" onchange="wizard.investorId=this.value; renderWizard();">
+              ${investorOptions}
+            </select>
+          </div>
+
+          <div class="choice-grid">
+            <button type="button" class="choice-card ${wizard.mode === 'emandate' ? 'selected' : ''}" onclick="wizard.mode='emandate'; renderWizard();">
+              <div class="choice-top">
+                <span class="choice-title">eMandate Link</span>
+                <span class="pill pill-blue">Existing Flow</span>
+              </div>
+              <div class="choice-desc">Generate an instant digital eMandate / NACH link for the investor to complete online.</div>
+              <div class="choice-meta">Instant • Shareable link</div>
+            </button>
+
+            <button type="button" class="choice-card ${wizard.mode === 'physical' ? 'selected' : ''}" onclick="wizard.mode='physical'; renderWizard();">
+              <div class="choice-top">
+                <span class="choice-title">Physical Mandate</span>
+                <span class="pill pill-green">Wet-Sign + Upload</span>
+              </div>
+              <div class="choice-desc">Generate a Form ID-tagged mandate sheet, collect investor signature, and upload image.</div>
+              <div class="choice-meta">Usually takes 5 to 10 days</div>
+            </button>
+          </div>
+
+          ${!inv.bank && wizard.mode === 'physical' ? `
+            <div class="notice-red">
+              <strong>Bank account missing for ${inv.name}.</strong> Physical mandate generation requires a linked bank account.
+              <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn-secondary" style="height:30px;font-size:12px;" onclick="attachDemoBank('${inv.id}')">Link Verified Bank (HDFC • 3109)</button>
+                <button class="link-btn" onclick="copyText('https://perannum.money/onboard/${inv.id}/bank', 'Bank onboarding link copied')">Copy Bank Setup Link for Investor</button>
+              </div>
+            </div>
+          ` : ''}
+        `;
+
+        const canContinue = !(wizard.mode === 'physical' && !inv.bank);
+        footer.innerHTML = `
+          <button class="btn-secondary" onclick="closeModal('modal-mandate')">Cancel</button>
+          <button class="btn-primary" ${canContinue ? '' : 'disabled'} onclick="proceedFromChooser()">Continue</button>
+        `;
+        return;
+      }
+
+      if (wizard.step === 'emandate') {
+        sub.textContent = `eMandate Link for ${inv.name}`;
+        body.innerHTML = `
+          <div class="summary-panel">
+            <div class="summary-row"><span class="lbl">Investor</span><span class="val">${inv.name} (${inv.id})</span></div>
+            <div class="summary-row"><span class="lbl">Linked Bank</span><span class="val">${inv.bank || 'Pending bank verification'}</span></div>
+          </div>
+          <div class="two-col-form">
+            <div class="field-group">
+              <label class="field-label">Mandate Amount (₹)</label>
+              <input type="number" class="field-input" id="em-amount" value="${wizard.amount}" min="1000" step="1000" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Frequency</label>
+              <select class="field-select" id="em-freq">
+                <option value="As and when presented" selected>As and when presented</option>
+                <option value="Monthly">Monthly</option>
+              </select>
+            </div>
+          </div>
+          <div id="em-result"></div>
+        `;
+        footer.innerHTML = `
+          <button class="btn-secondary" onclick="wizard.step='choose'; renderWizard();">Back</button>
+          <button class="btn-primary" onclick="generateEmandateLink()">Generate eMandate Link</button>
+        `;
+        return;
+      }
+
+      if (wizard.step === 'physical_config') {
+        sub.textContent = `Physical Mandate • ${inv.name}`;
+        body.innerHTML = `
+          <div class="summary-panel">
+            <div class="summary-row"><span class="lbl">Investor</span><span class="val">${inv.name} (${inv.id})</span></div>
+            <div class="summary-row"><span class="lbl">Frequency</span><span class="val">As and when presented</span></div>
+            <div class="summary-row">
+              <span class="lbl">Amount</span>
+              <span class="val" style="display:flex;align-items:center;gap:6px;">
+                ₹ <input type="number" id="phys-amount" value="${wizard.amount}" min="1000" max="5000000" step="1000" style="width:130px;height:30px;border:1px solid var(--border-mid);border-radius:6px;padding:0 8px;font-weight:600;" onchange="wizard.amount=Number(this.value)||1000000;" />
+              </span>
+            </div>
+            <div class="summary-row"><span class="lbl">Bank Account</span><span class="val">${inv.bank}</span></div>
+          </div>
+          <div class="notice-amber">
+            Actual debit depends on borrower repayment schedules. Variance mandates up to ₹50,00,000 may apply; bank verification typically takes 5 to 10 days.
+          </div>
+        `;
+        footer.innerHTML = `
+          <button class="btn-secondary" onclick="wizard.step='choose'; renderWizard();">Back</button>
+          <button class="btn-primary" onclick="generatePhysicalMandate()">Generate physical mandate</button>
+        `;
+        return;
+      }
+
+      if (wizard.step === 'physical_upload') {
+        sub.textContent = `Upload Signed Mandate • ${inv.name}`;
+        const investorForms = mandates.filter(m => m.investorId === inv.id && m.formId);
+        const selectedFormObj = investorForms.find(m => m.formId === wizard.selectedFormIdForUpload);
+
+        body.innerHTML = `
+          <div class="generated-banner">
+            <h4>Physical mandate has been generated!</h4>
+            <p>Download the pre-filled form (Form ID <strong>${wizard.activeFormId || 'selected'}</strong>), have ${inv.name} sign it on paper, and upload a clear image to complete setup.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-green-outline" onclick="openMandateSheetByFormId('${wizard.activeFormId || wizard.selectedFormIdForUpload || '4896-QI'}')">Download mandate</button>
+              <button class="btn-secondary" style="height:34px;font-size:12px;" onclick="copyText('https://perannum.money/sign/${inv.id}/${wizard.activeFormId || 'form'}', 'Investor signing link copied')">Share with Investor to Sign</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">UPLOAD MANDATE (jpeg / png / jpg)</label>
+            ${!wizard.uploadedFile ? `
+              <div class="upload-box">
+                <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:10px;">
+                  Please upload the signed mandate here in image (jpeg/png/jpg) format.
+                </div>
+                <label class="btn-primary" style="display:inline-flex;align-items:center;height:34px;cursor:pointer;">
+                  Upload now
+                  <input type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" style="display:none;" onchange="handleFileUpload(event)" />
+                </label>
+              </div>
+            ` : `
+              <div class="upload-box has-file">
+                <div class="file-row">
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    ${wizard.uploadedFile.dataUrl ? `<img class="file-preview-thumb" src="${wizard.uploadedFile.dataUrl}" alt="Preview" />` : `<div class="file-preview-thumb" style="display:grid;place-items:center;font-size:11px;">IMG</div>`}
+                    <div>
+                      <div style="font-weight:600;font-size:13px;">${wizard.uploadedFile.name}</div>
+                      <div class="sub-meta">${wizard.uploadedFile.sizeLabel}</div>
+                    </div>
+                  </div>
+                  <button class="btn-secondary" style="height:30px;font-size:12px;" onclick="wizard.uploadedFile=null; renderWizard();">Remove</button>
+                </div>
+
+                <div class="form-id-picker" onclick="openFormIdPicker()">
+                  <div>
+                    <div style="font-size:12px;font-weight:600;">
+                      ${selectedFormObj ? `Form ID: ${selectedFormObj.formId} • ${formatINR(selectedFormObj.amount)} • ${inv.bankCode || 'BANK'}` : 'Select Form ID'}
+                    </div>
+                    <div class="sub-meta">The Form ID is the Reference 1 field on the mandate form.</div>
+                  </div>
+                  <span style="color:var(--brand-blue);font-weight:600;font-size:12px;">Select &#9662;</span>
+                </div>
+
+                <div class="notice-amber" style="margin-bottom:0;">
+                  Before uploading, confirm the Form ID printed on the physical mandate matches your selection.
+                </div>
+              </div>
+            `}
+          </div>
+        `;
+
+        const canSubmit = Boolean(wizard.uploadedFile && wizard.selectedFormIdForUpload);
+        footer.innerHTML = `
+          <button class="btn-secondary" onclick="closeModal('modal-mandate')">Save Draft &amp; Close</button>
+          <button class="btn-primary" ${canSubmit ? '' : 'disabled'} onclick="submitPhysicalMandate()">Submit mandate</button>
+        `;
+      }
+    }
+
+    function attachDemoBank(investorId) {
+      const inv = INVESTORS.find(i => i.id === investorId);
+      if (!inv) return;
+      inv.bank = 'HDFC • 3109';
+      inv.bankCode = 'HDFC';
+      inv.ifsc = 'HDFC0000240';
+      showToast(`Linked HDFC • 3109 for ${inv.name}`);
+      renderWizard();
+    }
+
+    function proceedFromChooser() {
+      wizard.step = wizard.mode === 'emandate' ? 'emandate' : 'physical_config';
+      renderWizard();
+    }
+
+    function generateEmandateLink() {
+      const inv = getSelectedInvestor();
+      const amt = Number(document.getElementById('em-amount').value) || 100000;
+      const code = Math.floor(1000 + Math.random() * 9000);
+      const url = `https://perannum.money/m/${inv.id}-${code}`;
+      const today = '30-12-2026';
+
+      mandates.unshift({
+        id: 'M-' + Date.now(),
+        investorId: inv.id,
+        name: inv.name,
+        bank: inv.bank || 'Pending Bank',
+        amount: amt,
+        method: 'emandate',
+        formId: null,
+        date: today,
+        status: 'Initiated',
+        link: url
+      });
+      renderMandatesTable();
+
+      document.getElementById('em-result').innerHTML = `
+        <div class="generated-banner">
+          <h4>eMandate Link generated</h4>
+          <p>Share this link with ${inv.name} to authorize online.</p>
+          <div class="share-box">
+            <input type="text" readonly value="${url}" />
+            <button class="btn-primary" onclick="copyText('${url}', 'eMandate link copied')">Copy Link</button>
+          </div>
+        </div>
+      `;
+      showToast('eMandate link added to Mandates table');
+    }
+
+    function generatePhysicalMandate() {
+      const inv = getSelectedInvestor();
+      const inputEl = document.getElementById('phys-amount');
+      const amt = inputEl ? (Number(inputEl.value) || 1000000) : wizard.amount;
+      wizard.amount = amt;
+
+      const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+      const rand = () => letters[Math.floor(Math.random() * letters.length)];
+      const formId = `${Math.floor(1000 + Math.random() * 9000)}-${rand()}${rand()}`;
+      wizard.activeFormId = formId;
+      wizard.selectedFormIdForUpload = formId;
+      wizard.uploadedFile = null;
+
+      mandates.unshift({
+        id: 'M-' + Date.now(),
+        investorId: inv.id,
+        name: inv.name,
+        bank: inv.bank,
+        amount: amt,
+        method: 'physical',
+        formId,
+        date: '30-12-2026',
+        status: 'Initiated',
+        link: null
+      });
+      renderMandatesTable();
+      wizard.step = 'physical_upload';
+      renderWizard();
+      showToast(`Generated Physical Mandate (${formId})`);
+    }
+
+    function handleFileUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const validTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+      if (!validTypes.includes(file.type)) {
+        showToast('Please upload a JPG, JPEG, or PNG image');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        wizard.uploadedFile = {
+          name: file.name,
+          sizeLabel: `${(file.size / 1024).toFixed(1)} KB • 30/12/2026`,
+          dataUrl: reader.result
+        };
+        renderWizard();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openFormIdPicker() {
+      const inv = getSelectedInvestor();
+      const candidates = mandates.filter(m => m.investorId === inv.id && m.formId);
+      tempFormIdPickerSelection = wizard.selectedFormIdForUpload || (candidates[0] && candidates[0].formId) || null;
+      document.getElementById('formid-sub').textContent = `Generated mandates for ${inv.name}`;
+
+      document.getElementById('formid-list').innerHTML = candidates.map(m => `
+        <div class="form-id-option ${m.formId === tempFormIdPickerSelection ? 'selected' : ''}" onclick="selectTempFormId('${m.formId}', this)">
+          <div>
+            <strong>Form ID: ${m.formId}</strong>
+            <div class="sub-meta">${formatINR(m.amount)} • ${inv.bankCode || 'BANK'} • ${m.status}</div>
+          </div>
+          <input type="radio" name="fid_radio" ${m.formId === tempFormIdPickerSelection ? 'checked' : ''} />
+        </div>
+      `).join('');
+
+      document.getElementById('modal-formid').classList.add('open');
+    }
+
+    function selectTempFormId(formId, el) {
+      tempFormIdPickerSelection = formId;
+      document.querySelectorAll('.form-id-option').forEach(d => d.classList.remove('selected'));
+      el.classList.add('selected');
+      const r = el.querySelector('input[type="radio"]');
+      if (r) r.checked = true;
+    }
+
+    function confirmFormIdSelection() {
+      wizard.selectedFormIdForUpload = tempFormIdPickerSelection;
+      closeModal('modal-formid');
+      renderWizard();
+    }
+
+    function submitPhysicalMandate() {
+      const inv = getSelectedInvestor();
+      const target = mandates.find(m => m.investorId === inv.id && m.formId === wizard.selectedFormIdForUpload);
+      if (target) {
+        target.status = 'Pending Bank Approval';
+      }
+      renderMandatesTable();
+      closeModal('modal-mandate');
+      showToast(`Signed mandate (${wizard.selectedFormIdForUpload}) submitted for ${inv.name}`);
+    }
+
+    function openMandateSheetById(mandateId) {
+      const m = mandates.find(x => x.id === mandateId);
+      if (!m) return;
+      openMandateSheetByFormId(m.formId || '4896-QI', m);
+    }
+
+    function openMandateSheetByFormId(formId, mandateObj) {
+      const m = mandateObj || mandates.find(x => x.formId === formId) || {
+        name: getSelectedInvestor().name,
+        bank: getSelectedInvestor().bank || 'BARB • 1133',
+        amount: wizard.amount,
+        formId,
+        date: '30-12-2026'
+      };
+      document.getElementById('sheet-body').innerHTML = `
+        <div class="mandate-sheet">
+          <div class="mandate-sheet-hdr">
+            <div>
+              <strong>ONE TIME MANDATE / NACH PHYSICAL FORM</strong>
+              <div class="sub-meta">Sponsor: Per Annum Partner Portal (RBI P2P Escrow)</div>
+            </div>
+            <div style="text-align:right;">
+              <small style="color:#64748b;">REFERENCE 1 (FORM ID)</small>
+              <div style="font-size:15px;font-weight:800;">${m.formId || formId}</div>
+            </div>
+          </div>
+          <div class="mandate-grid">
+            <div class="mandate-cell"><small>ACCOUNT HOLDER</small><strong>${m.name}</strong></div>
+            <div class="mandate-cell"><small>BANK ACCOUNT</small><strong>${m.bank}</strong></div>
+            <div class="mandate-cell"><small>FREQUENCY</small><strong>As and when presented</strong></div>
+            <div class="mandate-cell"><small>MAXIMUM AMOUNT</small><strong>${formatINR(m.amount)}</strong></div>
+            <div class="mandate-cell"><small>GENERATED DATE</small><strong>${m.date}</strong></div>
+            <div class="mandate-cell"><small>DEBIT TYPE</small><strong>Fixed / Variance Mandate</strong></div>
+          </div>
+          <div class="sig-box">Investor Wet Signature (Match Bank Records)</div>
+        </div>
+      `;
+      document.getElementById('modal-sheet').classList.add('open');
+    }
+
+    // Initial render
+    renderMandatesTable();
+    renderInvestorsTable();
+  </script>
+</body>
+</html>
