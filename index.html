@@ -311,10 +311,11 @@
     .modal-footer {
       padding: 12px 20px; border-top: 1px solid var(--border-light);
       background: var(--bg-subtle); display: flex; align-items: center;
-      justify-content: space-between; gap: 10px;
+      justify-content: space-between; gap: 10px; flex-wrap: wrap;
     }
+    .footer-right-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-left: auto; }
 
-    /* Investor Search Bar (clean, real-world autocomplete) */
+    /* Investor Search Bar */
     .field-group { margin-bottom: 16px; }
     .field-label { display: block; font-size: 12px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; }
     .autocomplete-wrap { position: relative; }
@@ -484,6 +485,7 @@
       border-radius: var(--radius-sm); height: 36px; padding: 0 14px; font-size: 13px;
       font-weight: 600; cursor: pointer;
     }
+    .btn-secondary:hover { background: var(--bg-subtle); }
     .btn-green-outline {
       background: #fff; color: #15803d; border: 1px solid #86efac;
       border-radius: var(--radius-sm); height: 34px; padding: 0 12px;
@@ -530,6 +532,8 @@
       .modal, .modal.lg, .modal.sm {
         max-width: 100%; max-height: 94vh; border-radius: 14px 14px 0 0;
       }
+      .modal-footer { flex-direction: column-reverse; align-items: stretch; }
+      .footer-right-group { margin-left: 0; flex-direction: column-reverse; align-items: stretch; }
       .feedback-tab { display: none; }
     }
   </style>
@@ -856,6 +860,7 @@
     ];
 
     let mandates = [
+      { id: 'M-0', investorId: '10499731', name: 'Sourav Singh', bank: 'BARB • 1133', amount: 1000000, method: 'physical', formId: '9104-SR', date: '26-12-2026', status: 'Initiated', link: null },
       { id: 'M-1', investorId: '10409241', name: 'Gaurang Bajpai', bank: 'HDFC • 4821', amount: 100000, method: 'emandate', formId: null, date: '28-12-2026', status: 'Initiated', link: 'https://perannum.money/m/gb-9921' },
       { id: 'M-2', investorId: '10409241', name: 'Gaurang Bajpai', bank: 'HDFC • 4821', amount: 1000000, method: 'emandate', formId: null, date: '18-12-2026', status: 'Success', link: null },
       { id: 'M-3', investorId: '10409241', name: 'Gaurang Bajpai', bank: 'HDFC • 4821', amount: 10000, method: 'upi', formId: null, date: '09-12-2026', status: 'Initiated', link: 'https://perannum.money/m/gb-8840' },
@@ -874,7 +879,8 @@
       editingAmount: false,
       activeFormId: null,
       uploadedFile: null,
-      selectedFormIdForUpload: null
+      selectedFormIdForUpload: null,
+      isExistingUpload: false
     };
 
     let tempFormIdPickerSelection = null;
@@ -1023,7 +1029,7 @@
       document.getElementById('pagination-info').textContent = `1-${filtered.length} of ${mandates.length}`;
       const initiatedCount = mandates.filter(m => m.status === 'Initiated').length;
       const successCount = mandates.filter(m => m.status === 'Success').length;
-      document.getElementById('stat-pending').textContent = String(Math.max(0, initiatedCount - 4));
+      document.getElementById('stat-pending').textContent = String(Math.max(0, initiatedCount - 5));
       document.getElementById('stat-success').textContent = String(Math.max(0, successCount - 1));
     }
 
@@ -1045,6 +1051,7 @@
       wizard.uploadedFile = null;
       wizard.selectedFormIdForUpload = null;
       wizard.activeFormId = null;
+      wizard.isExistingUpload = false;
       wizard.activeIndex = 0;
       wizard.query = '';
 
@@ -1068,11 +1075,24 @@
       wizard.investorId = m.investorId;
       wizard.mode = 'physical';
       wizard.step = 'physical_upload';
+      wizard.isExistingUpload = true;
       wizard.activeFormId = m.formId;
       wizard.selectedFormIdForUpload = m.formId;
       wizard.uploadedFile = null;
       renderWizard();
       document.getElementById('modal-mandate').classList.add('open');
+    }
+
+    function openExistingMandateUploadFlow() {
+      const inv = getSelectedInvestor();
+      if (!inv) return;
+      const existingForms = mandates.filter(m => m.investorId === inv.id && m.formId && m.status !== 'Success');
+      wizard.isExistingUpload = true;
+      wizard.uploadedFile = null;
+      wizard.activeFormId = existingForms[0] ? existingForms[0].formId : null;
+      wizard.selectedFormIdForUpload = existingForms[0] ? existingForms[0].formId : null;
+      wizard.step = 'physical_upload';
+      renderWizard();
     }
 
     function onInvestorSearchInput(val) {
@@ -1220,7 +1240,9 @@
       const canContinue = Boolean(inv) && !(wizard.mode === 'physical' && !inv.bank);
       document.getElementById('mandate-modal-footer').innerHTML = `
         <button type="button" class="btn-secondary" onclick="closeModal('modal-mandate')">Cancel</button>
-        <button type="button" class="btn-primary" ${canContinue ? '' : 'disabled'} onclick="proceedFromChooser()">Continue</button>
+        <div class="footer-right-group">
+          <button type="button" class="btn-primary" ${canContinue ? '' : 'disabled'} onclick="proceedFromChooser()">Continue</button>
+        </div>
       `;
     }
 
@@ -1268,13 +1290,17 @@
         `;
         footer.innerHTML = `
           <button type="button" class="btn-secondary" onclick="wizard.step='choose'; renderWizard();">Back</button>
-          <button type="button" class="btn-primary" onclick="generateEmandateLink()">Generate eMandate Link</button>
+          <div class="footer-right-group">
+            <button type="button" class="btn-primary" onclick="generateEmandateLink()">Generate eMandate Link</button>
+          </div>
         `;
         return;
       }
 
       if (wizard.step === 'physical_config') {
         sub.textContent = `Physical Mandate • ${inv.name}`;
+        const pendingExistingCount = mandates.filter(m => m.investorId === inv.id && m.formId && m.status !== 'Success').length;
+
         stepDynamic.innerHTML = `
           <div class="summary-panel">
             <div class="summary-row"><span class="lbl">Investor</span><span class="val">${escapeHtml(inv.name)} (${inv.id})</span></div>
@@ -1313,7 +1339,12 @@
         `;
         footer.innerHTML = `
           <button type="button" class="btn-secondary" onclick="wizard.step='choose'; renderWizard();">Back</button>
-          <button type="button" class="btn-primary" onclick="generatePhysicalMandate()">Generate physical mandate</button>
+          <div class="footer-right-group">
+            <button type="button" class="btn-secondary" onclick="openExistingMandateUploadFlow()">
+              Upload an existing mandate${pendingExistingCount ? ` (${pendingExistingCount})` : ''}
+            </button>
+            <button type="button" class="btn-primary" onclick="generatePhysicalMandate()">Generate physical mandate</button>
+          </div>
         `;
         if (wizard.editingAmount) {
           setTimeout(() => {
@@ -1330,7 +1361,7 @@
         const selectedFormObj = investorForms.find(m => m.formId === wizard.selectedFormIdForUpload);
         const formIdToUse = wizard.activeFormId || wizard.selectedFormIdForUpload || '4896-QI';
 
-        stepDynamic.innerHTML = `
+        const generatedBannerHtml = wizard.isExistingUpload ? '' : `
           <div class="generated-banner">
             <h4>Physical mandate has been generated!</h4>
             <p>Please download, sign the form, and upload it to complete the mandate setup.</p>
@@ -1338,6 +1369,10 @@
               &#8595; Download mandate
             </button>
           </div>
+        `;
+
+        stepDynamic.innerHTML = `
+          ${generatedBannerHtml}
 
           <div class="field-group">
             <label class="field-label">UPLOAD MANDATE</label>
@@ -1383,9 +1418,13 @@
         `;
 
         const canSubmit = Boolean(wizard.uploadedFile && wizard.selectedFormIdForUpload);
+        const backTarget = wizard.isExistingUpload ? 'physical_config' : 'choose';
         footer.innerHTML = `
-          <button type="button" class="btn-secondary" onclick="closeModal('modal-mandate')">Close</button>
-          <button type="button" class="btn-primary" ${canSubmit ? '' : 'disabled'} onclick="submitPhysicalMandate()">Submit mandate</button>
+          <button type="button" class="btn-secondary" onclick="wizard.step='${backTarget}'; renderWizard();">Back</button>
+          <div class="footer-right-group">
+            <button type="button" class="btn-secondary" onclick="closeModal('modal-mandate')">Close</button>
+            <button type="button" class="btn-primary" ${canSubmit ? '' : 'disabled'} onclick="submitPhysicalMandate()">Submit mandate</button>
+          </div>
         `;
       }
     }
@@ -1421,6 +1460,7 @@
       if (!getSelectedInvestor()) return;
       closeInvestorDropdown();
       wizard.editingAmount = false;
+      wizard.isExistingUpload = false;
       wizard.step = wizard.mode === 'emandate' ? 'emandate' : 'physical_config';
       renderWizard();
     }
@@ -1457,6 +1497,7 @@
       const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
       const rand = () => letters[Math.floor(Math.random() * letters.length)];
       const formId = `${Math.floor(1000 + Math.random() * 9000)}-${rand()}${rand()}`;
+      wizard.isExistingUpload = false;
       wizard.activeFormId = formId;
       wizard.selectedFormIdForUpload = formId;
       wizard.uploadedFile = null;
@@ -1497,15 +1538,23 @@
       tempFormIdPickerSelection = wizard.selectedFormIdForUpload || (candidates[0] && candidates[0].formId) || null;
       document.getElementById('formid-sub').textContent = `Select against which mandate to upload (${inv.name})`;
 
-      document.getElementById('formid-list').innerHTML = candidates.map(m => `
-        <div class="form-id-option ${m.formId === tempFormIdPickerSelection ? 'selected' : ''}" onclick="selectTempFormId('${m.formId}', this)">
-          <div>
-            <strong>Form ID:${escapeHtml(m.formId)}</strong>
-            <div class="sub-meta">${formatINR(m.amount)} • ${escapeHtml(inv.bankCode || 'BANK')} • ${m.status}</div>
+      if (!candidates.length) {
+        document.getElementById('formid-list').innerHTML = `
+          <div class="notice-amber" style="margin-bottom:0;">
+            No generated physical mandate Form ID found for ${escapeHtml(inv.name)}.
           </div>
-          <input type="radio" name="fid_radio" ${m.formId === tempFormIdPickerSelection ? 'checked' : ''} />
-        </div>
-      `).join('');
+        `;
+      } else {
+        document.getElementById('formid-list').innerHTML = candidates.map(m => `
+          <div class="form-id-option ${m.formId === tempFormIdPickerSelection ? 'selected' : ''}" onclick="selectTempFormId('${m.formId}', this)">
+            <div>
+              <strong>Form ID:${escapeHtml(m.formId)}</strong>
+              <div class="sub-meta">${formatINR(m.amount)} • ${escapeHtml(inv.bankCode || 'BANK')} • ${m.status}</div>
+            </div>
+            <input type="radio" name="fid_radio" ${m.formId === tempFormIdPickerSelection ? 'checked' : ''} />
+          </div>
+        `).join('');
+      }
 
       document.getElementById('modal-formid').classList.add('open');
     }
